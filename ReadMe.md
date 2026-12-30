@@ -148,26 +148,28 @@ Sur le palier gratuit, GPT-OSS 120B et 20B n'accordent que **8 000 tokens/minute
 
 ### 🛠️ Tool Executor
 Outils intégrés, certains nécessitant une **confirmation explicite** (terminal : O/n, Telegram : boutons inline ✅/❌) :
-| Outil                      | Description                                                                                                                                                      | Confirmation                                                                       |
-|---                         |---                                                                                                                                                               |---                                                                                 |
-| `date`                     | Date et heure courante                                                                                                                                           | Non                                                                                |
-| `calc`                     | Calcul mathématique (process isolé, timeout 2s, garde-fous anti-DoS sur les exposants)                                                                           | Non                                                                                |
-| `shell`                    | Exécution shell en liste blanche (df, free, uptime, uname, ls, pwd, date, cat, echo, hostname, whoami, top, ps, du, lscpu, vcgencmd, python3)                    | Non                                                                                |
-| `read`                     | Lecture d'un fichier (bloque les chemins sensibles : identifiants/secrets)                                                                                       | Non                                                                                |
-| `search`                   | Recherche sémantique dans la mémoire vectorielle                                                                                                                 | Non                                                                                |
-| `mem`                      | Affiche la mémoire longue                                                                                                                                        | Non                                                                                |
-| `remember`                 | Mémorise un fait manuellement                                                                                                                                    | Non                                                                                |
-| `write`                    | Écriture dans le workspace (nom borné, pas de chemin/fichier caché)                                                                                              | **Oui**                                                                            |
-| `write_skill`              | Écrit un nouveau skill Markdown (validation frontmatter)                                                                                                         | Non (autonomie)                                                                    |
-| `add_theme_keyword`        | Ajoute un mot-clé à un thème de mémoire longue                                                                                                                   | Non (autonomie)                                                                    |
-| `net`                      | Diagnostic réseau (ping + test TCP 443) vers un hôte                                                                                                             | Non                                                                                |
-| `notify`                   | Notification Telegram                                                                                                                                            | **Oui**                                                                            |
-| `cron`                     | Planif./suppr. tâche headless (`list` reste libre) — exposé avec `cron_list`/`cron_add`/`cron_remove` dans la boucle agentique                                   | **Oui** (add/remove)                                                               |
-| `reindex`                  | Reconstruction de l'index vectoriel depuis la mémoire longue                                                                                                     | Non                                                                                |
-| `forget`                   | Suppression d'un souvenir (mémoire longue ou vecteur d'échange)                                                                                                  | **Oui**                                                                            | 
-| `web_search` / `web_fetch` | Recherche DuckDuckGo / lecture d'une page web ou d'un PDF en ligne (contenu **non fiable**, voir « 🌐 Internet »)                                                | Non (mais confirmation de `web_fetch` vers un site non cité après une lecture web) |
-| `audit_autonomy`           | Liste les dernières écritures autonomes journalisées (skills, thèmes)                                                                                            | Non (lecture seule)                                                                |
-| `run`                      | Lance un script externe pré-approuvé (liste blanche fermée `LAUNCHABLE_SCRIPTS` : `emails_scan`, `suivi_timekeeping_omega`, `veille_news`, `datagouv`, `reachy`) | Conditionnelle                                                                     |
+| Outil                      | Description                                                                                                                                                      | Confirmation                                                                             |
+|---                         |---                                                                                                                                                               |---                                                                                       |
+| `date`                     | Date et heure courante                                                                                                                                           | Non                                                                                      |
+| `calc`                     | Calcul mathématique (process isolé, timeout 2s, garde-fous anti-DoS sur les exposants)                                                                           | Non                                                                                      |
+| `shell`                    | Exécution shell en liste blanche (df, free, uptime, uname, ls, pwd, date, cat, echo, hostname, whoami, top, ps, du, lscpu, vcgencmd)                             | Non                                                                                      |
+| `read`                     | Lecture d'un fichier (bloque les chemins sensibles : identifiants/secrets)                                                                                       | Non                                                                                      |
+| `search`                   | Recherche sémantique dans la mémoire vectorielle                                                                                                                 | Non                                                                                      |
+| `mem`                      | Affiche la mémoire longue                                                                                                                                        | Non                                                                                      |
+| `remember`                 | Mémorise un fait manuellement                                                                                                                                    | Non                                                                                      |
+| `write`                    | Écriture dans le workspace (nom borné, pas de chemin/fichier caché)                                                                                              | **Oui**                                                                                  |
+| `write_skill`              | Écrit un nouveau skill Markdown (validation frontmatter)                                                                                                         | Non (autonomie)                                                                          |
+| `add_theme_keyword`        | Ajoute un mot-clé à un thème de mémoire longue                                                                                                                   | Non (autonomie)                                                                          |
+| `net`                      | Diagnostic réseau (ping + test TCP 443) vers un hôte                                                                                                             | Non                                                                                      |
+| `notify`                   | Notification Telegram                                                                                                                                            | **Oui**                                                                                  |
+| `cron`                     | Planif./suppr. tâche headless (`list` reste libre) — exposé avec `cron_list`/`cron_add`/`cron_remove` dans la boucle agentique                                   | **Oui** (add/remove)                                                                     |
+| `reindex`                  | Reconstruction de l'index vectoriel depuis la mémoire longue                                                                                                     | Non                                                                                      |
+| `forget`                   | Suppression d'un souvenir (mémoire longue ou vecteur d'échange)                                                                                                  | **Oui**                                                                                  | 
+| `web_search` / `web_fetch` | Recherche DuckDuckGo / lecture d'une page web ou d'un PDF en ligne (contenu **non fiable**, voir « 🌐 Internet »)                                                | Non (mais confirmation de `web_fetch` vers un site non cité après une lecture web)       |
+| `audit_autonomy`           | Liste les dernières écritures autonomes journalisées (skills, thèmes)                                                                                            | Non (lecture seule)                                                                      |
+| `run`                      | Lance un script externe pré-approuvé (liste blanche fermée `LAUNCHABLE_SCRIPTS` : `emails_scan`, `suivi_timekeeping_omega`, `veille_news`, `datagouv`, `reachy`) | Conditionnelle                                                                           |
+| `python`                   | Exécute du Python dans un bac à sable isolé (sans réseau, sans accès à vos fichiers) ; relance un script approuvé                                                | Non (bac à sable) ; confirmation si un script approuvé est relancé après une lecture web |
+| `py_approve`               | Demande l'autorisation de lancer un script hors bac à sable : affiche le code, enregistre son empreinte SHA-256                                                  | **Oui**                                                                                  |
 
 > ℹ️ `compact` n'est pas exposé dans l'exécuteur d'outils : la consolidation de la mémoire longue par thèmes se fait uniquement via la commande directe `/compact` (voir tableau « Mémoire et recherche » plus bas).
 **`run`** — liste blanche fermée de scripts (`emails_scan` : scan/classement Gmail + Outlook ; `suivi_timekeeping_omega` : relevé de prix Omega ; `veille_news` : veille d'actualités ; `datagouv` : exploration de data.gouv.fr ; `reachy` : pilotage du robot, voir « 🤖 Piloter le robot Reachy »). Chaque script déclare ses arguments autorisés (motifs regex), un timeout (300 s) et les arguments qui exigent une confirmation : `emails_scan` en dry-run est autonome, `--live` déclenche la confirmation. Aucune commande arbitraire n'est acceptée.
@@ -275,6 +277,31 @@ L'agent envoie des ordres au robot **sans jamais lui parler directement** : `rea
 - **Sécurité** : `reachy` est un script de la liste blanche `LAUNCHABLE_SCRIPTS` (aucun shell). L'agent ne transmet que huit actions connues, avec des valeurs de forme attendue (direction connue, nombres, mot de 40 caractères au plus) ; `reachy_cmd.py` les valide une seconde fois. Ces ordres sont inoffensifs et s'exécutent sans confirmation.
 - **Fichiers** (dossier `~/Projects/Reachy/`) : `reachy_cmd.py` (pont agent → file), `reachy_client.py` (API REST du robot), `pilotage_reachy_Pi5.py` (interface), `reachy_camera.py` (caméra), `reachy_cmd_queue.json` (file, générée). Variables d'environnement facultatives : `REACHY_BASE_URL`, `REACHY_QUEUE_FILE`, `REACHY_DEFAULT_DATASET` (voir l'en-tête de `reachy_client.py`).
 - **Limites** : l'agent n'a pas de retour d'état (batterie, pose) ; `gesture` n'accepte que le nom d'un mouvement du jeu par défaut ; la liste des mouvements est dans l'onglet Mouvements de l'interface.
+
+### 🐍 Python encadré (`python`, `py_approve`, `/py`)
+L'agent peut écrire et lancer du Python, selon **deux niveaux** : le premier est libre, le second passe par vous. Le code est dans `py_sandbox.py` (à placer à côté de `agent_groq_ng.py`) ; l'agent ne lance jamais de Python via `shell`.
+
+**Niveau 1 — bac à sable (autonome, sans confirmation).** L'outil `python` écrit le code dans `workspace/sandbox/` et l'exécute dans [bubblewrap](https://github.com/containers/bubblewrap) (`sudo apt install bubblewrap`) :
+- **aucun réseau** ; **aucun accès à votre dossier personnel**, donc ni clés, ni jetons, ni mots de passe, ni configurations ; le dossier de travail `workspace/sandbox/` (vu comme `/work`) est le seul endroit où le script peut écrire ;
+- **données en lecture seule** : `/workspace` et `/data/<nom>` pour chaque dossier listé dans `config.yaml` (clé `sandbox_ro_dirs` ; par défaut `DataGouv/programmes/donnees`, vu comme `/data/donnees`) ;
+- **limites** : 60 s, 3 Go de mémoire, 100 Mo par fichier écrit ; le groupe de processus est tué en bloc au dépassement ; les scripts sans nom (`tmp_*`) sont conservés 1 jour pour relire ce qui a tourné, puis supprimés ;
+- **sans bwrap, rien ne s'exécute** : il n'y a pas de repli sans isolation. `/py check` vérifie réellement l'isolation (réseau bloqué, dossier personnel invisible, écriture limitée à `/work`).
+
+Usages : analyser un CSV de data.gouv.fr, calculs statistiques ou Lean, convertir des fichiers, écrire et tester un outil. Les fichiers produits sont listés à la fin de la réponse.
+
+**Niveau 2 — scripts approuvés (hors bac à sable, après votre accord).** Pour qu'un script ait le réseau ou accède à vos fichiers (un script de vos projets, ou un outil écrit par l'agent et testé dans le bac à sable), l'agent demande l'approbation avec `py_approve` : **vous voyez le code et confirmez** (terminal : O/n, Telegram : boutons ✅/❌). Le script est alors enregistré avec son **empreinte SHA-256** (`.myagent/approved_scripts.json`). L'agent peut ensuite le relancer seul (`python` avec `name=` et des options simples) tant que le fichier n'a pas changé ; **un fichier modifié est refusé** jusqu'à nouvelle approbation. Si du contenu web a été lu dans le tour, le relancement redemande une confirmation. Seuls les `.py` sous `~/Projects` ou dans le bac à sable sont acceptables ; les chemins sensibles sont refusés. Limite : seule l'empreinte du fichier lui-même est vérifiée, pas celle des modules qu'il importe.
+
+| Commande                    | Effet                                                                                                  |
+|---                          |---                                                                                                     |
+| `/py`                       | État : bac à sable, dossiers de données, scripts approuvés (intact / modifié)                          |
+| `/py check`                 | Teste l'isolation du bac à sable                                                                       |
+| `/py approve <script>`      | Approuve un script vous-même (nom du bac à sable, ou chemin sous `~/Projects`) après affichage du code |
+| `/py revoke <nom>`          | Retire l'approbation d'un script                                                                       |
+| `/tool python <code>`       | Exécute directement du code dans le bac à sable                                                        |
+
+- **Modifier son propre code** (`agent_groq_ng.py`, skills) reste volontairement **manuel** : l'agent peut préparer une version et la tester dans le bac à sable, mais aucun outil ne lui permet d'écraser ses fichiers.
+- Le bac à sable ne protège pas contre une consommation de calcul répétée dans le temps (chaque exécution est limitée, pas leur nombre).
+- Les commandes `/py` sont propres au terminal ; dans Telegram, l'approbation passe par les boutons de confirmation.
 
 ### 🗂️ Sessions, `/undo`, `/tasks`
 - **`/new`** archive la conversation (`.myagent/sessions/AAAAmmdd-HHMMSS.json`) puis vide la mémoire courte ; mémoire longue, vecteurs, skills inchangés. **`/sessions`** liste, **`/resume N`** reprend (la session actuelle est archivée d'abord).
@@ -390,6 +417,7 @@ Tout message texte hors commande est traité comme une conversation normale avec
 Agent_Groq/
 ├── agent_groq_ng.py         # Cœur de l'agent IA (Génération NG, boucle agentique)
 ├── telegram_bot_groq_ng.py  # Interface Telegram (avec pont de confirmation agentique)
+├── py_sandbox.py            # Python encadré : bac à sable bubblewrap + scripts approuvés (SHA-256)
 └── ReadMe.md                # Ce fichier
 
 # Générés automatiquement dans ~/Projects/Groq_agent/.myagent/ (non versionnés)
@@ -402,6 +430,8 @@ Agent_Groq/
 ├── vectors.json             # Index vectoriel (embeddings)
 ├── skills/                  # Skills Markdown de l'agent
 ├── workspace/               # Fichiers écrits par /tool write et tâches cron
+│   └── sandbox/             # Scripts et résultats de l'outil python (seul dossier inscriptible du bac à sable)
+├── approved_scripts.json    # Scripts approuvés hors bac à sable (chemin + empreinte SHA-256)
 ├── events.log               # Journal des anomalies
 └── cron.log                 # Sortie des tâches planifiées
 ```
@@ -410,6 +440,7 @@ Agent_Groq/
 - Python 3.10+
 - Raspberry Pi 5 (testé sur 16 Go RAM, SSD NVMe 1 To, OS Bookworm) — ou toute machine Linux
 - Un compte [Groq](https://console.groq.com/) avec une clé API (gratuit)
+- *(Recommandé)* `bubblewrap` (`sudo apt install bubblewrap`) : sans lui, l'outil `python` reste désactivé (voir « 🐍 Python encadré »)
 - *(Optionnel)* Un bot Telegram créé via [@BotFather](https://t.me/BotFather) — requis pour `telegram_bot_groq_ng.py` et pour `/tool notify`
 
 
@@ -518,7 +549,7 @@ Déclenché automatiquement par `/tool cron add` (manuel) ou par l'outil `cron_a
 |---                                                 |---                                                                                                                                                                            |
 | `/tool date`                                       | Affiche la date et l'heure                                                                                                                                                    |
 | `/tool calc <expr>`                                | Calcule une expression mathématique                                                                                                                                           |
-| `/tool shell <cmd>`                                | Exécute une commande shell en liste blanche (df, free, uptime, uname, ls, pwd, date, cat, echo, hostname, whoami, top, ps, du, lscpu, vcgencmd, python3)                      |
+| `/tool shell <cmd>`                                | Exécute une commande shell en liste blanche (df, free, uptime, uname, ls, pwd, date, cat, echo, hostname, whoami, top, ps, du, lscpu, vcgencmd)                               |
 | `/tool read <chemin>`                              | Lit un fichier (chemins sensibles bloqués)                                                                                                                                    |
 | `/tool write <fichier>`                            | Écrit dans le workspace (avec confirmation)                                                                                                                                   |
 | `/tool write_skill <nom> :: <frontmatter+contenu>` | Crée/màj un skill (autonome, garde-fous …)                                                                                                                                    |
@@ -529,7 +560,9 @@ Déclenché automatiquement par `/tool cron add` (manuel) ou par l'outil `cron_a
 | `/tool notify <msg>`                               | Envoie une notification Telegram (avec confirmation)                                                                                                                          |
 | `/tool cron <expr>`                                | Planifie une tâche headless (avec confirmation)                                                                                                                               |
 | `/tools`                                           | Liste les outils disponibles                                                                                                                                                  |
-| `/reachy <action> …`                               | Pilote le robot Reachy sans IA, ex. `/reachy gesture wake-mini-up` (voir « 🤖 Piloter le robot Reachy »)                                                                      |
+| `/tool python <code>`                              | Exécute du Python dans le bac à sable (sans réseau)                                                                                                                           |
+| `/tool py_approve <script> [:: objet]`             | Approuve un script hors bac à sable (code affiché, confirmation)                                                                                                              |
+| `/py` · `/py check` · `approve` · `revoke`         | État du bac à sable, test d'isolation, gestion des scripts approuvés                                                                                                          |
 | `/image`                                           | Analyse une image (vision, `qwen/qwen3.8-27b`)                                                                                                                                |
 | `/file <chemin> [question]`                        | Joint un fichier texte ou PDF au prompt (jusqu'à `/file clear`) : extraits pertinents, section « chapitre N », plafond selon le modèle, bascule de modèle affichée si besoin  |
 | `/scan <question> [--out nom.txt] [--restart]`     | Lit **tout** le fichier joint par tranches et fusionne (ex. `/scan liste tous les personnages --out Personnages.txt`), reprise automatique                                    |
@@ -564,9 +597,11 @@ history.json.lock
 *.lock
 
 # Projets séparés (leurs propres dépôts)
+DataGouv/
 Recherche_immo/
 Scan_emails/
 Timekeeping/
+Veille/
 
 # Fichiers générés
 __pycache__/
