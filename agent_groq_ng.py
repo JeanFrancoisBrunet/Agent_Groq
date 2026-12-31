@@ -284,13 +284,13 @@ def _datagouv_args(options) -> list:
         rest = []
     return [cmd] + rest
 
-_REACHY_ACTIONS = ("look", "gesture", "antennas", "speak", "state", "stop", "body", "volume")
+_REACHY_ACTIONS = ("look", "gesture", "antennas", "speak", "state", "stop", "body", "volume", "wake", "sleep")
 _REACHY_LOOK = ("left", "right", "up", "down", "center")
 _REACHY_NUM_RE = re.compile(r"^-?\d{1,3}(\.\d{1,2})?$")
 _REACHY_WORD_RE = re.compile(r"^[\wÀ-ÿ'’,.!?;:-]{1,40}$")
 _REACHY_FR = {"gauche": "left", "droite": "right", "haut": "up", "bas": "down", "centre": "center"}
 _REACHY_HELP = ("🤖 Reachy : /reachy look left|right|up|down|center  |  gesture <nom>  |  antennas <g> <d>  |  "
-                "speak <texte>  |  state  |  stop  |  body <deg>  |  volume <0-100>")
+                "speak <texte>  |  wake  |  sleep  |  state  |  stop  |  body <deg>  |  volume <0-100>")
 
 def _reachy_args(options):
     """Traduit « options » en arguments de reachy_cmd.py (liste vide = aide, aucun envoi).
@@ -304,9 +304,13 @@ def _reachy_args(options):
         act = "look"
     if act in ("dis", "parle", "say"):
         act = "speak"
+    if act in ("reveille", "réveille", "réveil", "reveil", "debout"):
+        act = "wake"
+    if act in ("dors", "endors", "veille", "dodo"):
+        act = "sleep"
     if act not in _REACHY_ACTIONS:
         return []
-    if act in ("state", "stop"):
+    if act in ("state", "stop", "wake", "sleep"):
         return [act]
     if act == "look":
         d = _REACHY_FR.get(rest[0].lower(), rest[0].lower()) if rest else "center"
@@ -329,6 +333,12 @@ def _reachy_args(options):
 _REACHY_NL_LOOK = re.compile(
     r"^reachy\b[\s,:;!-]*(?:peux-tu\s+|pourrais-tu\s+)?(?:regardes?|tourne(?:\s+la\s+t[êe]te)?)\s+"
     r"(?:à\s+|a\s+|vers\s+(?:la\s+|le\s+)?|en\s+|au\s+|le\s+|la\s+)?(gauche|droite|haut|bas|centre|face|devant)\s*[.!]*$", re.I)
+_REACHY_NL_WAKE = re.compile(
+    r"^(?:reachy\b[\s,:;!-]*(?:réveille|reveille|réveilles|reveilles)[\s-]*toi|réveille[\s-]+reachy|reveille[\s-]+reachy|"
+    r"reachy\b[\s,:;!-]*(?:debout|on\s+se\s+réveille|allume[\s-]+toi))\s*[.!]*$", re.I)
+_REACHY_NL_SLEEP = re.compile(
+    r"^(?:reachy\b[\s,:;!-]*(?:endors|dors|va\s+dormir|mets[\s-]+toi\s+en\s+veille|éteins[\s-]+toi|eteins[\s-]+toi)(?:[\s-]*toi)?|"
+    r"endors[\s-]+reachy|mets\s+reachy\s+en\s+veille|éteins\s+reachy|eteins\s+reachy)\s*[.!]*$", re.I)
 _REACHY_NL_SAY = (
     re.compile(r"^reachy\b[\s,:;!-]*(?:dis|dit|dire|parle|prononce)\s*:?\s+(.+?)\s*$", re.I),
     re.compile(r"^(?:fais|fait)\s+(?:dire|parler)\s+(.+?)\s+(?:au\s+robot|à\s+reachy|a\s+reachy)\s*[.!]*$", re.I),
@@ -341,6 +351,10 @@ def _reachy_from_text(text):
     t = " ".join(str(text or "").strip().split())
     if not t or t.startswith("/"):
         return None
+    if _REACHY_NL_WAKE.match(t):
+        return ["wake"]
+    if _REACHY_NL_SLEEP.match(t):
+        return ["sleep"]
     m = _REACHY_NL_LOOK.match(t)
     if m:
         d = m.group(1).lower()

@@ -267,14 +267,16 @@ L'agent envoie des ordres au robot **sans jamais lui parler directement** : `rea
 | `/reachy speak <texte>`           | Fait parler le robot (synthèse vocale de l'interface, 200 caractères au plus)                                                                 |
 | `/reachy body <degrés>`           | Tourne le corps                                                                                                                               |
 | `/reachy volume <0-100>`          | Règle le volume du haut-parleur                                                                                                               |
+| `/reachy wake`                    | Réveille le robot et active les moteurs (sans cela, les mouvements sont acceptés mais restent sans effet)                                     |
+| `/reachy sleep`                   | Position de repli, puis moteurs désactivés (comme le bouton « Off » de l'interface)                                                           |
 | `/reachy stop`                    | Arrête les mouvements en cours                                                                                                                |
 | `/reachy state`                   | Actualise l'onglet État de l'interface (aucune valeur n'est renvoyée à l'agent)                                                               |
 
 - **Trois chemins, du plus rapide au plus lent** :
   1. **`/reachy …`** : exécution directe, sans modèle (aucun token).
-  2. **Phrases simples en français**, reconnues avant tout appel au modèle (aucun token, instantané) : « Reachy, regarde à droite / à gauche / en haut / en bas / devant », « Reachy, dis bonjour… », « fais dire bonjour au robot ». Pour regarder, la phrase doit commencer par « Reachy » ; une phrase plus complexe (« Reachy, regarde à droite et dis bonjour ») suit le chemin suivant.
+  2. **Phrases simples en français**, reconnues avant tout appel au modèle (aucun token, instantané) : « Reachy, regarde à droite / à gauche / en haut / en bas / devant », « Reachy, dis bonjour… », « fais dire bonjour au robot », « Reachy, réveille-toi », « Reachy, endors-toi » (ou « mets Reachy en veille »). Pour regarder, la phrase doit commencer par « Reachy » ; une phrase plus complexe (« Reachy, regarde à droite et dis bonjour ») suit le chemin suivant.
   3. **Conversation libre** : le modèle appelle le script autorisé `reachy` via l'outil `run`. Plus souple, mais chaque ordre coûte plusieurs milliers de tokens (skills, mémoire, outils) : sur le palier gratuit, la limite de 8 000 tokens/minute peut imposer une pause.
-- **Sécurité** : `reachy` est un script de la liste blanche `LAUNCHABLE_SCRIPTS` (aucun shell). L'agent ne transmet que huit actions connues, avec des valeurs de forme attendue (direction connue, nombres, mot de 40 caractères au plus) ; `reachy_cmd.py` les valide une seconde fois. Ces ordres sont inoffensifs et s'exécutent sans confirmation.
+- **Sécurité** : `reachy` est un script de la liste blanche `LAUNCHABLE_SCRIPTS` (aucun shell). L'agent ne transmet que dix actions connues, avec des valeurs de forme attendue (direction connue, nombres, mot de 40 caractères au plus) ; `reachy_cmd.py` les valide une seconde fois. Ces ordres sont inoffensifs et s'exécutent sans confirmation.
 - **Fichiers** (dossier `~/Projects/Reachy/`) : `reachy_cmd.py` (pont agent → file), `reachy_client.py` (API REST du robot), `pilotage_reachy_Pi5.py` (interface), `reachy_camera.py` (caméra), `reachy_cmd_queue.json` (file, générée). Variables d'environnement facultatives : `REACHY_BASE_URL`, `REACHY_QUEUE_FILE`, `REACHY_DEFAULT_DATASET` (voir l'en-tête de `reachy_client.py`).
 - **Limites** : l'agent n'a pas de retour d'état (batterie, pose) ; `gesture` n'accepte que le nom d'un mouvement du jeu par défaut ; la liste des mouvements est dans l'onglet Mouvements de l'interface.
 
@@ -333,11 +335,11 @@ L'agent surveille les dépôts que synchronise la commande `github` du terminal 
 Un fichier retiré par `git rm --cached` reste lisible dans les **anciens commits** : sur un dépôt public, c'est une fuite. Procédure testée (un dépôt à la fois, depuis son dossier) :
 ```bash
 git log --all --name-only --pretty=format: | sort -u | grep -iE "history|mem|session|secret|token|\.env|config|\.log"   # 1. repérer
-cp -r .git ~/depot_git_backup                                       # 2. sauvegarder (seulement .git, léger)
-sudo apt install -y git-filter-repo                                 #    (une seule fois)
-git filter-repo --invert-paths --path .myagent --path config.yaml --force   # 3. purger l'historique (adapter les --path)
-git remote add origin "$(git --git-dir=$HOME/depot_git_backup remote get-url origin)" && git push -u --force --all   # 4. republier
-git log --all --oneline -- .myagent config.yaml | head -3          # 5. vérifier : aucune sortie
+cp -r .git ~/depot_git_backup                                                                                           # 2. sauvegarder (seulement .git, léger)
+sudo apt install -y git-filter-repo                                                                                     #    (une seule fois)
+git filter-repo --invert-paths --path .myagent --path config.yaml --force                                               # 3. purger l'historique (adapter les --path)
+git remote add origin "$(git --git-dir=$HOME/depot_git_backup remote get-url origin)" && git push -u --force --all      # 4. republier
+git log --all --oneline -- .myagent config.yaml | head -3                                                               # 5. vérifier : aucune sortie
 ```
 - **Avant** : les fichiers à garder en local doivent être **non suivis** (`git ls-files <dossier> | wc -l` → `0`) et listés dans `.gitignore`, sinon `filter-repo` les efface du disque ; commit ou restaure les suppressions en attente.
 - **Après** : supprime la sauvegarde ; sur toute autre machine, **re-clone** (un `git pull` pourrait réintroduire l'ancien historique). GitHub peut garder les anciens commits accessibles par leur empreinte : si un secret a fuité, **change-le** (clé, mot de passe, token) ; pour un effacement complet, demande-le au support GitHub.
