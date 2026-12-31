@@ -5331,7 +5331,7 @@ def list_skills(skills_index: list):
 
 # Exemples supplémentaires affichés sous l'outil concerné dans /tools (n'ajoute aucun outil à TOOLS).
 TOOLS_EXTRA_LINES = {
-    "run": ("                                       ex: /reachy gesture wake-mini-up",),
+    "run": ("                                       ex: /reachy gesture wake-mini-up    | /reachy wake  | /reachy sleep",),
 }
 
 def _py_command(arg: str) -> str:
