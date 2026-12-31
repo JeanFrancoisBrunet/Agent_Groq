@@ -290,7 +290,7 @@ _REACHY_NUM_RE = re.compile(r"^-?\d{1,3}(\.\d{1,2})?$")
 _REACHY_WORD_RE = re.compile(r"^[\wÀ-ÿ'’,.!?;:-]{1,40}$")
 _REACHY_FR = {"gauche": "left", "droite": "right", "haut": "up", "bas": "down", "centre": "center"}
 _REACHY_HELP = ("🤖 Reachy : /reachy look left|right|up|down|center  |  gesture <nom>  |  antennas <g> <d>  |  "
-                "speak <texte>  |  wake  |  sleep  |  state  |  stop  |  body <deg>  |  volume <0-100>")
+                "speak <texte>  |  wake  |  sleep  |  stop  |  body <deg>  |  volume <0-100>")
 
 def _reachy_args(options):
     """Traduit « options » en arguments de reachy_cmd.py (liste vide = aide, aucun envoi).
