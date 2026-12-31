@@ -253,7 +253,7 @@ LAUNCHABLE_SCRIPTS = {
         "allowed_arg_patterns": [
             r"^[\wÀ-ÿ'’,.!?;:-]{1,40}$",     # action, direction, nom de mouvement, nombre ou mot à prononcer
         ],
-        "timeout": 15,
+        "timeout": 45,          # lancement automatique de l'interface de pilotage : ≈ 25 s au premier ordre
         "confirm_if_contains": set(),
     },
 }
