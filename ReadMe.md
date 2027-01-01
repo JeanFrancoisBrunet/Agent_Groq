@@ -1,7 +1,7 @@
 # Agent_Groq 🤖
 
 Agent IA conversationnel avancé, tournant en local sur **Raspberry Pi 5**, basé par l'API **Groq** (LLM cloud ultra-rapide via LPU).
-Le projet est composé de deux fichiers Python :
+Le projet (initié en Juin 2026) est composé de deux fichiers Python : 
 
 - **`agent_groq_ng.py`** — le cœur du système, **Génération NG (New Generation)** : moteur IA complet avec mémoire, outils, skills, auto-réflexion, analyse d'images, interface terminal — et surtout une **boucle agentique autonome** (function-calling natif) : le LLM peut désormais appeler ses outils lui-même, sans que l'utilisateur ait à taper `/tool ...`
 - **`telegram_bot_groq_ng.py`** — interface Telegram : passerelle qui expose l'agent via un bot Telegram, avec boutons inline de confirmation (outils manuels **et** actions décidées par l'agent lui-même)
@@ -259,26 +259,26 @@ que raconte le chapitre 8 ?                                  # section « 8. » 
 ### 🤖 Piloter le robot Reachy Mini (`/reachy`)
 L'agent envoie des ordres au robot **sans jamais lui parler directement** : `reachy_cmd.py` dépose la commande dans une file JSON (verrou `fcntl`), et l'interface `pilotage_reachy_Pi5.py` (Tkinter, projet `~/Projects/Reachy/`) la lit toutes les 250 ms et la transmet au robot par son API. **Si l'interface n'est pas lancée, `reachy_cmd.py` la démarre tout seul** (session du bureau du Pi requise : `DISPLAY=:0` par défaut) puis attend environ 14 s que le robot soit réveillé avant d'envoyer l'ordre : le premier ordre prend donc une vingtaine de secondes, les suivants sont instantanés. Il affiche « 🚀 démarrage automatique… » puis « ✅ Prise en charge par l'interface de pilotage ». Si l'interface s'arrête au démarrage (pas de session graphique, erreur), la cause est affichée (journal : `pilotage_reachy_auto.log`) et **l'ordre est annulé** : un ordre sans réponse n'est jamais conservé pour s'exécuter plus tard sans prévenir. `REACHY_AUTOSTART=0` désactive le lancement automatique.
 
-| Commande                          | Effet                                                                                                                                         |
-|---                                |---                                                                                                                                            |
-| `/reachy look <direction>`        | Tourne la tête : `left`, `right`, `up`, `down`, `center` (« gauche », « droite », « haut », « bas », « centre » acceptés)                     |
-| `/reachy gesture <mouvement>`     | Joue un mouvement enregistré du robot, ex. `/reachy gesture wake-mini-up`, `/reachy gesture proud1` (jeu par défaut `REACHY_DEFAULT_DATASET`) |
-| `/reachy antennas <g> [<d>]`      | Positionne les antennes (angles en degrés)                                                                                                    |
-| `/reachy speak <texte>`           | Fait parler le robot (synthèse vocale de l'interface, 200 caractères au plus)                                                                 |
-| `/reachy body <degrés>`           | Tourne le corps                                                                                                                               |
-| `/reachy volume <0-100>`          | Règle le volume du haut-parleur                                                                                                               |
-| `/reachy wake`                    | Réveille le robot et active les moteurs (sans cela, les mouvements sont acceptés mais restent sans effet)                                     |
-| `/reachy sleep`                   | Position de repli, puis moteurs désactivés (comme le bouton « Off » de l'interface)                                                           |
-| `/reachy stop`                    | Arrête les mouvements en cours                                                                                                                |
-| `/reachy state`                   | Actualise l'onglet État de l'interface (aucune valeur n'est renvoyée à l'agent)                                                               |
+| Commande                          | Effet                                                                                                                                          |
+|---                                |---                                                                                                                                             |
+| `/reachy look <direction>`        | Tourne la tête : `left`, `right`, `up`, `down`, `center` (« gauche », « droite », « haut », « bas », « centre » acceptés)                      |
+| `/reachy gesture <mouvement>`     | Joue un mouvement enregistré du robot, ex. `/reachy gesture wake-mini-up`, `/reachy gesture proud1` (jeu par défaut `REACHY_DEFAULT_DATASET`)  |
+| `/reachy antennas <g> [<d>]`      | Positionne les antennes (angles en degrés)                                                                                                     |
+| `/reachy speak <texte>`           | Fait parler le robot (synthèse vocale de l'interface, 200 caractères au plus)                                                                  |
+| `/reachy body <degrés>`           | Tourne le corps                                                                                                                                |
+| `/reachy volume <0-100>`          | Règle le volume du haut-parleur                                                                                                                |
+| `/reachy wake`                    | Réveille le robot, active les moteurs, puis relance l'application choisie « au réveil » (onglet Apps de l'interface) si aucune ne tourne       |
+| `/reachy sleep`                   | Arrête l'application en cours, position de repli, puis moteurs désactivés (comme le bouton « Off » de l'interface)                             |
+| `/reachy stop`                    | Arrête les mouvements en cours                                                                                                                 |
+| `/reachy camera on\|off`          | Démarre ou arrête la caméra (onglet Caméra de l'interface, qui s'affiche) ; refusée si le robot n'est pas réveillé                             |
 
 - **Trois chemins, du plus rapide au plus lent** :
   1. **`/reachy …`** : exécution directe, sans modèle (aucun token).
   2. **Phrases simples en français**, reconnues avant tout appel au modèle (aucun token, instantané) : « Reachy, regarde à droite / à gauche / en haut / en bas / devant », « Reachy, dis bonjour… », « fais dire bonjour au robot », « Reachy, réveille-toi », « Reachy, endors-toi » (ou « mets Reachy en veille »). Pour regarder, la phrase doit commencer par « Reachy » ; une phrase plus complexe (« Reachy, regarde à droite et dis bonjour ») suit le chemin suivant.
   3. **Conversation libre** : le modèle appelle le script autorisé `reachy` via l'outil `run`. Plus souple, mais chaque ordre coûte plusieurs milliers de tokens (skills, mémoire, outils) : sur le palier gratuit, la limite de 8 000 tokens/minute peut imposer une pause.
-- **Sécurité** : `reachy` est un script de la liste blanche `LAUNCHABLE_SCRIPTS` (aucun shell). L'agent ne transmet que dix actions connues, avec des valeurs de forme attendue (direction connue, nombres, mot de 40 caractères au plus) ; `reachy_cmd.py` les valide une seconde fois. Ces ordres sont inoffensifs et s'exécutent sans confirmation.
+- **Sécurité** : `reachy` est un script de la liste blanche `LAUNCHABLE_SCRIPTS` (aucun shell). L'agent ne transmet que onze actions connues, avec des valeurs de forme attendue (direction connue, nombres, mot de 40 caractères au plus) ; `reachy_cmd.py` les valide une seconde fois. Ces ordres sont inoffensifs et s'exécutent sans confirmation.
 - **Fichiers** (dossier `~/Projects/Reachy/`) : `reachy_cmd.py` (pont agent → file), `reachy_client.py` (API REST du robot), `pilotage_reachy_Pi5.py` (interface), `reachy_camera.py` (caméra), `reachy_cmd_queue.json` (file, générée), `pilotage_reachy_auto.log` (journal du lancement automatique, généré ; à ignorer dans git). Variables d'environnement facultatives : `REACHY_AUTOSTART`, `REACHY_BASE_URL`, `REACHY_QUEUE_FILE`, `REACHY_DEFAULT_DATASET` (voir l'en-tête de `reachy_client.py`).
-- **Limites** : l'agent n'a pas de retour d'état (batterie, pose) ; `gesture` n'accepte que le nom d'un mouvement du jeu par défaut ; la liste des mouvements est dans l'onglet Mouvements de l'interface.
+- **Limites** : l'agent n'a pas de retour d'état (batterie, pose ; l'action `state` existe mais n'affiche que l'onglet État de l'interface, elle n'est plus proposée dans l'aide) ; « ✅ Prise en charge » signifie seulement que l'interface a reçu l'ordre : un refus (par exemple `camera on` alors que le robot dort) s'affiche dans la barre d'état de l'interface ; `gesture` n'accepte que le nom d'un mouvement du jeu par défaut ; la liste des mouvements est dans l'onglet Mouvements de l'interface.
 
 ### 🐍 Python encadré (`python`, `py_approve`, `/py`)
 L'agent peut écrire et lancer du Python, selon **deux niveaux** : le premier est libre, le second passe par vous. Le code est dans `py_sandbox.py` (à placer à côté de `agent_groq_ng.py`) ; l'agent ne lance jamais de Python via `shell`.
@@ -617,4 +617,4 @@ Ajoutez de la même façon à chaque projet ses fichiers de config, d'historique
 
 ## Auteur
 **Jean-François Brunet** — [JFBConseils](https://github.com/JeanFrancoisBrunet)
-Consultant Lean Management — projet personnel d'un agent Groq sur Raspberry Pi 5 *Décembre 2026*
+Consultant Lean Management — projet personnel d'un agent Groq sur Raspberry Pi 5 *Janvier 2027*

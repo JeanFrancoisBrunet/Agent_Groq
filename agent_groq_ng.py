@@ -284,13 +284,13 @@ def _datagouv_args(options) -> list:
         rest = []
     return [cmd] + rest
 
-_REACHY_ACTIONS = ("look", "gesture", "antennas", "speak", "state", "stop", "body", "volume", "wake", "sleep")
+_REACHY_ACTIONS = ("look", "gesture", "antennas", "speak", "state", "stop", "body", "volume", "wake", "sleep", "camera")
 _REACHY_LOOK = ("left", "right", "up", "down", "center")
 _REACHY_NUM_RE = re.compile(r"^-?\d{1,3}(\.\d{1,2})?$")
 _REACHY_WORD_RE = re.compile(r"^[\wÀ-ÿ'’,.!?;:-]{1,40}$")
 _REACHY_FR = {"gauche": "left", "droite": "right", "haut": "up", "bas": "down", "centre": "center"}
 _REACHY_HELP = ("🤖 Reachy : /reachy look left|right|up|down|center  |  gesture <nom>  |  antennas <g> <d>  |  "
-                "speak <texte>  |  wake  |  sleep  |  stop  |  body <deg>  |  volume <0-100>")
+                "speak <texte>  |  wake  |  sleep  |  camera on|off  |  stop  |  body <deg>  |  volume <0-100>")
 
 def _reachy_args(options):
     """Traduit « options » en arguments de reachy_cmd.py (liste vide = aide, aucun envoi).
@@ -308,10 +308,16 @@ def _reachy_args(options):
         act = "wake"
     if act in ("dors", "endors", "veille", "dodo"):
         act = "sleep"
+    if act in ("caméra", "cam"):
+        act = "camera"
     if act not in _REACHY_ACTIONS:
         return []
     if act in ("state", "stop", "wake", "sleep"):
         return [act]
+    if act in ("camera", "caméra", "cam"):
+        on_off = {"on": "on", "off": "off", "start": "on", "stop": "off", "marche": "on", "arret": "off", "arrêt": "off"}
+        v = on_off.get(rest[0].lower()) if rest else None
+        return ["camera", v] if v else []
     if act == "look":
         d = _REACHY_FR.get(rest[0].lower(), rest[0].lower()) if rest else "center"
         return ["look", d] if d in _REACHY_LOOK else []
